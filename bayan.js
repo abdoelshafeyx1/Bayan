@@ -16,9 +16,10 @@ const gauge = (done, all) => { const s = make('div', 'score'), share = all ? don
 // ==================== The lectures ====================
 // In a slide, data-from and data-to say in which sentences a part is there, and data-hot where it is pointed at.
 const forget = (x0, k, x1) => { let d = ''; for (let x = x0; x <= x1; x += 5) d += `${d ? 'L' : 'M'}${x} ${(225 - 175 * Math.exp(-k * (x - x0))).toFixed(1)}`; return d; };
+const GRADES = [[8, 22], [20, 41], [33, 34], [46, 57], [60, 52], [74, 78], [90, 80]];
 const LECTURES = [
   {
-    name: 'برمجة', title: 'The Event Loop', open: 2,
+    name: 'برمجة', title: 'The Event Loop', open: 2, lab: ['اكتب برنامجك وتوقّع', 'أضف سطورًا، وخمّن ماذا يُطبع أولًا، ثم شغّله. واضغط رقم المدة لتغيّرها.', program],
     slide: `<pre><span data-hot="0">console.<b>log</b>(<i>'first'</i>);</span><span> </span><span data-hot="1"><b>setTimeout</b>(() =&gt; {</span><span data-hot="1 3 4">  console.<b>log</b>(<i>'later'</i>);</span><span data-hot="1 2">}, <i>0</i>);</span><span> </span><span data-hot="2">console.<b>log</b>(<i>'second'</i>);</span></pre>
 <div class="out"><p>Printed</p><ul><li data-from="0">first</li><li data-from="2">second</li><li class="late" data-from="4">later</li></ul><p>Waiting in the queue</p><ul><li class="late" data-from="1" data-to="3">later</li></ul></div>`,
     terms: { 'setTimeout': 'دالة تطلب تشغيل كود بعد مدة تحددها.', 'queue': 'الطابور: مكان ينتظر فيه الكود دوره.', 'event loop': 'حلقة تراقب الطابور، وتنقل منه حين يفرغ المكدس.', 'stack': 'المكدس: ما يعمل عليه البرنامج في هذه اللحظة.', 'printed': 'يُطبع، أي يظهر على الشاشة أو في الـ console.' },
@@ -41,7 +42,7 @@ const LECTURES = [
     ]
   },
   {
-    name: 'اقتصاد', title: 'Supply and Demand', open: 0,
+    name: 'اقتصاد', title: 'Supply and Demand', open: 0, lab: ['حرّك السوق بيدك', 'اسحب خط الطلب أو خط العرض، وشاهد أين يذهب السعر.', market],
     slide: `<svg class="chart" viewBox="0 0 640 270" role="img" aria-label="A chart where the supply line and the demand line cross">
 <path class="axis" d="M60 14V240H620"/><text x="70" y="26">Price</text><text x="620" y="262" text-anchor="end">Quantity</text>
 <path class="ghost" data-from="3" d="M110 50L470 220"/><g class="move" data-shift="3"><path class="a" data-hot="0 1 3" d="M110 50L470 220"/><text class="ta" x="480" y="226">Demand</text></g>
@@ -68,7 +69,7 @@ const LECTURES = [
     ]
   },
   {
-    name: 'مذاكرة', title: 'Why We Forget', open: 0,
+    name: 'مذاكرة', title: 'Why We Forget', open: 0, lab: ['وزّع مراجعاتك بنفسك', 'عندك ثلاث مراجعات في أول شهر. اسحبها إلى الأيام التي تختارها، وشاهد كم يبقى.', memory],
     slide: `<svg class="chart" viewBox="0 0 640 270" role="img" aria-label="A memory curve that drops, and drops more slowly after each review">
 <path class="axis" d="M60 14V240H620"/><text x="70" y="26">Memory</text><text x="620" y="262" text-anchor="end">Days</text>
 <path class="a" data-hot="0 1" data-fade="2" d="${forget(60, .012, 600)}"/><text class="ta" data-from="1" data-to="1" x="230" y="186">Forgetting curve</text>
@@ -92,6 +93,32 @@ const LECTURES = [
       ['هل تكفي إعادة القراءة؟', 'الأفضل أن تختبر نفسك. أغلق ملاحظاتك وحاول أن تتذكر، ثم افتحها وصحّح.', 2],
       ['لخّصها في سطر', 'راجع قليلًا، وعلى فترات، قبل أن تنسى.', 4]
     ]
+  },
+  {
+    name: 'ذكاء اصطناعي', title: 'How a Model Learns', open: 0, lab: ['درّبه بيدك، ثم اتركه وحده', 'كل نقطة طالب: كم ساعة ذاكر، وكم أخذ. اسحب الخط ليمر قربها، ثم قارن نفسك بالنموذج.', model],
+    slide: `<svg class="chart" viewBox="0 0 640 270" role="img" aria-label="A line that moves closer to a set of points, step by step">
+<path class="axis" d="M60 14V240H620"/><text x="70" y="26">Grade</text><text x="620" y="262" text-anchor="end">Hours studied</text>
+<g data-from="1" data-to="1">${GRADES.map(([x, y]) => `<path class="gap" d="M${60 + 5.4 * x} ${240 - 2.1 * y}V${240 - 2.1 * (80 - .6 * x)}"/>`).join('')}</g>
+<path class="a" data-from="0" data-to="1" data-hot="0" d="M60 72L600 198"/><path class="ghost" data-from="2" d="M60 72L600 198"/><path class="a" data-from="2" data-to="2" data-hot="2" d="M60 139L600 126"/><path class="ghost" data-from="3" d="M60 139L600 126"/><path class="b" data-from="3" data-hot="3 4" d="M60 198L600 62"/>
+${GRADES.map(([x, y]) => `<circle class="spot" cx="${60 + 5.4 * x}" cy="${240 - 2.1 * y}" r="7"/>`).join('')}<text class="ta" data-from="0" data-to="1" x="84" y="62">First guess</text><text class="up" data-from="3" x="560" y="52" text-anchor="end">After training</text></svg>`,
+    terms: { 'model': 'النموذج: برنامج يتعلم من أمثلة.', 'guess': 'تخمين.', 'error': 'الخطأ: المسافة بين التوقع وما حدث.', 'repeats': 'يكرر.', 'Training': 'التدريب: أن يصحح النموذج نفسه مرات كثيرة.' },
+    lines: [
+      { s: 3.6, en: 'A model starts with a random guess.', eg: 'النموذج بيبدأ بتخمين عشوائي.', ms: 'يبدأ النموذج بتخمين عشوائي.', why: 'لا يعرف شيئًا بعد. الخط هنا مجرد بداية.' },
+      { s: 3.8, en: 'Then it measures the error at every point.', eg: 'وبعدين بيقيس الخطأ عند كل نقطة.', ms: 'ثم يقيس الخطأ عند كل نقطة.', why: 'الخطأ هو المسافة بين ما توقّعه وما حدث فعلًا.' },
+      { s: 4, en: 'It moves a little to make the error smaller.', eg: 'بيتحرك حتة صغيرة عشان الخطأ يقل.', ms: 'يتحرك قليلًا ليصغر الخطأ.', why: 'خطوة صغيرة في الاتجاه الذي يقلّل الخطأ، لا قفزة.' },
+      { s: 3.6, en: 'It repeats this thousands of times.', eg: 'وبيكرر ده آلاف المرات.', ms: 'ويكرر ذلك آلاف المرات.', why: 'كل مرة يقيس الخطأ من جديد، ثم يتحرك.' },
+      { s: 4, en: 'Training is just being wrong a little less.', eg: 'التدريب هو إنك تغلط أقل كل مرة.', ms: 'التدريب هو أن تخطئ أقل في كل مرة.', why: 'لم يكتب له أحد القاعدة. وصل إليها من أخطائه.' }
+    ],
+    ask: [
+      ['بماذا يبدأ النموذج؟', ['بالقاعدة الصحيحة', 'بتخمين عشوائي', 'بإجابة كتبها له أحد'], 1, 'يبدأ بلا معرفة، ثم يصحح نفسه.', 0],
+      ['ما معنى الخطأ هنا؟', ['المسافة بين التوقع وما حدث', 'عطل في البرنامج', 'نقطة ناقصة في الرسم'], 0, 'كلما ابتعد الخط عن النقاط زاد الخطأ.', 1],
+      ['ماذا يفعل في كل خطوة؟', ['يبدأ من جديد', 'يقفز إلى الحل', 'يتحرك قليلًا ليقلّ الخطأ'], 2, 'خطوات صغيرة كثيرة، لا قفزة واحدة.', 2]
+    ],
+    chat: [
+      ['اشرحها لي كأني مبتدئ', 'تخيّل أنك تضبط حرارة الماء. تفتح قليلًا وتلمس، فتجده باردًا، فتزيد. كل لمسة تخبرك إلى أين تتحرك. النموذج يفعل هذا بالأرقام.', 2],
+      ['هل يفهم فعلًا؟', 'لا يفهم كما نفهم. هو يجد خطًا يمر قرب الأمثلة التي رآها، وقد يخطئ في مثال لا يشبهها.', 4],
+      ['لخّصها في سطر', 'خمّن، قِس الخطأ، تحرّك قليلًا، ثم كرّر.', 3]
+    ]
   }
 ];
 const TERMS = Object.assign({}, ...LECTURES.map(l => l.terms));
@@ -99,7 +126,7 @@ const TERMS = Object.assign({}, ...LECTURES.map(l => l.terms));
 function lecture() {
   const PLAY = 'M7 4.5v15l12.5-7.5z', PAUSE = 'M7 4.5h3.6v15H7zM13.4 4.5H17v15h-3.6z', AGAIN = 'M12 5V1.8L6.8 6.2 12 10.6V7.4a5.6 5.6 0 1 1-5.6 5.6H4a8 8 0 1 0 8-8z';
   const cap = $('cap'), stage = $('player'), slide = $('slide'), marks = $('marks');
-  let L = LECTURES[0], at = L.open, t = 2.4, going = false, last = 0, dialect = 'eg', words = [], done = false, rx;
+  let L = LECTURES[0], at = L.open, t = 2.4, going = false, last = 0, dialect = 'eg', words = [], done = false, rx, rate = 1;
 
   // ---- The voice of the browser itself, where it has an Arabic one
   const synth = window.speechSynthesis; let voices = [], talk = false, saying = null;
@@ -108,7 +135,7 @@ function lecture() {
   const aloud = () => talk && cap.dataset.show !== 'en';
   const speak = () => {
     hush(); if (!aloud()) return;
-    const u = new SpeechSynthesisUtterance(LINES()[at][dialect]), v = voice(); u.voice = v; u.lang = v.lang; u.rate = .95; saying = u; t = 0;
+    const u = new SpeechSynthesisUtterance(LINES()[at][dialect]), v = voice(); u.voice = v; u.lang = v.lang; u.rate = .95 * rate; saying = u; t = 0;
     u.onboundary = e => { if (saying === u) t = Math.max(t, e.charIndex / u.text.length * LINES()[at].s); };
     u.onend = () => { if (saying !== u) return; saying = null; t = LINES()[at].s + .35; };
     u.onerror = () => { if (saying !== u) return; saying = null; setTalk(false); $('tip').textContent = 'لم يستطع متصفحك نطق الجملة، فأكملنا بلا صوت.'; };
@@ -138,6 +165,7 @@ function lecture() {
       return b;
     }));
     scene(); [...marks.children].forEach((m, i) => { m.style.setProperty('--p', i < at ? 1 : 0); i === at ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current'); });
+    [...$('script').children].forEach((li, i) => { const b = li.firstChild; b.firstChild.textContent = L.lines[i][dialect]; i === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); });
     $('prev').disabled = at === 0; $('next').disabled = at === L.lines.length - 1;
     say(''); light();
   };
@@ -145,7 +173,7 @@ function lecture() {
   const stop = () => { going = false; hush(); icon(); };
   const run = now => {
     if (!going) return;
-    const s = L.lines[at].s; t += Math.min(.1, (now - last) / 1000); last = now;
+    const s = L.lines[at].s; t += Math.min(.1, (now - last) / 1000) * rate; last = now;
     if (saying) t = Math.min(t, s * .96);   // The voice says when the sentence is over
     if (t >= s + .35) { if (at === L.lines.length - 1) { done = true; t = s; light(); return stop(); } go(at + 1); }
     light(); requestAnimationFrame(run);
@@ -155,6 +183,7 @@ function lecture() {
     stop(); L = LECTURES[i]; rx = new RegExp('(' + Object.keys(L.terms).sort((a, b) => b.length - a.length).join('|') + ')');
     $('title').textContent = L.title; slide.innerHTML = L.slide; slide.toggleAttribute('data-wide', !!slide.querySelector('.chart'));
     marks.replaceChildren(...L.lines.map((l, k) => { const b = make('button'); b.type = 'button'; b.setAttribute('aria-label', `الجملة ${k + 1} من ${L.lines.length}`); b.title = l.en; b.addEventListener('click', () => go(k)); return b; }));
+    $('script').replaceChildren(...L.lines.map((l, k) => { const li = make('li'), b = make('button'), en = make('span', '', l.en); b.type = 'button'; en.dir = 'ltr'; en.lang = 'en'; b.append(make('strong'), en); b.addEventListener('click', () => { go(k); start(); }); li.append(b); return li; }));
     $('lectures').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); go(L.open, from);
     lecture.now = L; dispatchEvent(new Event('bayan-lecture'));
   };
@@ -164,6 +193,7 @@ function lecture() {
   $('play').addEventListener('click', () => going ? stop() : start());
   $('prev').addEventListener('click', () => go(at - 1)); $('next').addEventListener('click', () => go(at + 1));
   $('again').addEventListener('click', () => { go(at); start(); });
+  $('rate').addEventListener('click', () => { const all = [1, 1.25, 1.5, .75]; rate = all[(all.indexOf(rate) + 1) % all.length]; $('rate').querySelector('bdi').textContent = rate + '×'; if (going) speak(); });
   $('why').addEventListener('click', () => { const on = $('why').getAttribute('aria-pressed') !== 'true'; stop(); say(on ? L.lines[at].why : '', on ? 'why' : null); });
   $('talk').addEventListener('click', () => { const on = !talk; setTalk(on); if (on) { if (going) speak(); else { if (!done) go(at); start(); } } });
   // The keys of any player: space, and the arrows in the direction of Arabic
@@ -189,7 +219,7 @@ function lecture() {
   kept = Array.isArray(kept) ? kept.filter(k => Object.hasOwn(TERMS, k)) : []; if (!kept.length) kept = ['setTimeout', 'queue', 'stack'];
   known = new Set(Array.isArray(known) ? known.filter(k => kept.includes(k)) : []);
   const cards = () => {
-    store.set('bayan-words', { kept, known: [...known] }); $('known').replaceChildren(gauge(known.size, kept.length), make('p', '', known.size === kept.length ? 'عرفتها كلها. اضغط كلمة جديدة في المحاضرة.' : 'كلمات عرفتها'));
+    store.set('bayan-words', { kept, known: [...known] }); $('known').replaceChildren(gauge(known.size, kept.length), make('p', '', known.size === kept.length ? 'عرفتها كلها. اضغط كلمة جديدة في المحاضرة.' : 'كلمات عرفتها')); $('drill').hidden = known.size === kept.length || !$('round').hidden;
     $('kept').replaceChildren(...[...kept].sort((a, b) => known.has(a) - known.has(b)).map(k => {
       const li = make('li', known.has(k) ? 'known' : ''), b = make('button'), w = make('bdi', '', k), open = shown.has(k); w.dir = 'ltr';
       b.type = 'button'; b.dataset.word = k; b.setAttribute('aria-expanded', String(open)); b.append(w, make('span', '', open ? TERMS[k] : known.has(k) ? 'عرفتها' : 'ما معناها؟')); li.append(b);
@@ -198,6 +228,18 @@ function lecture() {
       return li;
     }));
   };
+  // ---- A round of review: each word not known yet, with three meanings to choose from. A miss comes back at the end.
+  $('drill').addEventListener('click', () => {
+    const box = $('round'), left = kept.filter(k => !known.has(k)), all = left.length; let right = 0;
+    const close = () => { box.hidden = true; $('kept').hidden = false; cards(); }, later = push('ارجع إلى القائمة', 'link', close);
+    const show = () => {
+      const k = left.shift(); if (!k) { box.replaceChildren(gauge(right, all), make('p', 'told', right === all ? 'عرفتها كلها من أول مرة.' : 'الكلمات التي فاتتك من أول مرة بقيت في القائمة، لتراجعها مرة أخرى.'), push('ارجع إلى القائمة', 'go is-calm', close)); return; }
+      const others = Object.keys(TERMS).filter(x => !x.includes(k) && !k.includes(x)).sort(() => Math.random() - .5).slice(0, 2), list = make('ol'), word = make('h3'), w = make('bdi', '', k), next = push('التالية', 'go is-calm', show), row = make('div', 'row'); w.dir = 'ltr'; word.append(w); next.hidden = true; row.append(next, later);
+      for (const o of [k, ...others].sort(() => Math.random() - .5)) { const li = make('li'), b = push(TERMS[o], '', e => { list.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === TERMS[k]) x.className = 'right'; }); if (o === k) { if (!missed.has(k)) { right++; known.add(k); } } else { b.className = 'wrong'; missed.add(k); left.push(k); } next.hidden = false; if (!e.detail) next.focus({ preventScroll: true }); }); li.append(b); list.append(li); }
+      box.replaceChildren(make('p', 'told', 'ما معنى هذه الكلمة؟'), word, list, row);
+    };
+    const missed = new Set(); $('kept').hidden = true; box.hidden = false; $('drill').hidden = true; show();
+  });
   lecture.keep = k => { kept = [k, ...kept.filter(x => x !== k)]; known.delete(k); shown.delete(k); cards(); };
 
   // ---- What is sent
@@ -326,6 +368,135 @@ function hall() {
   fit(); pour(W < 640 ? 9 : 20); hall.words = () => words; hall.game = () => game;
 }
 
+// ==================== The bench: the drawing of the lecture, in the hands of the reader ====================
+const board = (label, high = 330) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', `0 0 640 ${high}`); s.setAttribute('class', 'chart hand'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', label); return s; };
+const push = (name, cls, act) => { const b = make('button', cls, name); b.type = 'button'; b.addEventListener('click', act); return b; };
+const keepIn = (v, a, b) => Math.max(a, Math.min(b, v));
+// A slider with its name and value over it. `move` is called all along, `rest` when it is let go.
+function slider(name, [min, max], tell, move, rest) {
+  const l = make('label', 'slider'), top = make('span', '', name), out = make('output'), i = make('input'); i.type = 'range'; i.min = min; i.max = max; i.step = 1; top.append(out); l.append(top, i);
+  i.addEventListener('input', () => move(+i.value)); i.addEventListener('change', rest); l.put = v => { i.value = v; out.textContent = tell(Math.round(v)); i.setAttribute('aria-valuetext', out.textContent); }; return l;
+}
+// Dragging on a drawing: `pick` says what is under the finger, `move` takes it along. A finger that goes up or down
+// is scrolling the page, so nothing moves for it, unless it began on a grip.
+function drag(svg, pick, move, rest) {
+  let held = null, from = null, going = false; const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+  svg.addEventListener('pointerdown', e => { const grip = !!e.target.closest('.grip'); held = pick(...at(e), e.pointerType === 'touch' && !grip); if (held === null) return; from = [e.clientX, e.clientY, grip]; going = false; svg.setPointerCapture(e.pointerId); svg.classList.add('held'); });
+  svg.addEventListener('pointermove', e => { if (held === null) return; const dx = Math.abs(e.clientX - from[0]), dy = Math.abs(e.clientY - from[1]); if (!going && (Math.hypot(dx, dy) < 4 || (e.pointerType === 'touch' && !from[2] && dy >= dx))) return; going = true; move(held, ...at(e)); });
+  svg.addEventListener('touchstart', e => { if (e.target.closest('.grip')) e.preventDefault(); }, { passive: false });
+  const drop = () => { if (held === null) return; held = null; svg.classList.remove('held'); if (going) rest(); }; svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
+}
+// Small aims, one after the other: [what is asked, whether it is reached, what it shows]
+function aims(list) {
+  const box = make('div', 'aim'), count = make('p', 'told'), goal = make('p', 'goal'), note = make('p', 'note'), next = push('', 'go is-calm', () => { i = (i + 1) % list.length; show(); }); note.setAttribute('role', 'status'); let i = 0, done = false;
+  const show = () => { done = false; box.removeAttribute('data-done'); count.textContent = list.length > 1 ? `المهمة ${i + 1} من ${list.length}` : 'المهمة'; goal.textContent = list[i][0]; note.textContent = ''; next.hidden = true; next.textContent = i === list.length - 1 ? 'أعد المهام' : 'المهمة التالية'; };
+  box.append(count, goal, note, next); show(); box.check = () => { if (done || !list[i][1]()) return; done = true; box.dataset.done = ''; note.textContent = 'تمت. ' + list[i][2]; next.hidden = list.length < 2; }; return box;
+}
+const reading = (...pairs) => { const d = make('dl', 'reading'), outs = pairs.map(name => { const b = make('div'), v = make('dd'); b.append(make('dt', '', name), v); d.append(b); return v; }); d.put = (...vs) => vs.forEach((v, i) => (outs[i].textContent = v)); return d; };
+const bench = (box, draw, ...side) => { const s = make('div', 'side-by'); s.append(...side); box.append(s, draw); };
+
+// The two lines of a market. They are moved along the quantity, and the price follows.
+function market(box) {
+  let D = 0, S = 0; const X = q => 60 + 5.4 * q, Y = p => 280 - 2.6 * p, price = () => 50 + .4 * (D - S), many = () => 50 + (D + S) / 2;
+  const svg = board('خط العرض وخط الطلب. اسحب أحدهما ليتغير السعر'), now = reading('السعر', 'الكمية'), near = (a, b) => Math.abs(a - b) < .7;
+  const aim = aims([
+    ['ارفع السعر إلى 62، من غير أن تلمس العرض.', () => !S && near(price(), 62), 'زاد الطلب وحده، فارتفع السعر وزادت الكمية معه.'],
+    ['أنزل السعر إلى 40، واجعل الكمية أكثر من 50.', () => near(price(), 40) && many() > 50, 'زيادة العرض تُنزل السعر وتزيد ما يُباع.'],
+    ['زد الكمية إلى 70، والسعر باقٍ عند 50.', () => near(many(), 70) && near(price(), 50), 'حين يزيد الاثنان بالقدر نفسه، تزيد الكمية ويبقى السعر.']
+  ]);
+  const signed = v => v > 0 ? 'زاد ' + v : v < 0 ? 'قلّ ' + -v : 'كما كان', d = slider('الطلب', [-40, 40], signed, v => { D = v; draw(); }, aim.check), s = slider('العرض', [-40, 40], signed, v => { S = v; draw(); }, aim.check);
+  const draw = () => {
+    const q = many(), p = price(), qd = keepIn(D + 84, 8, 90), qs = keepIn(S + 84, 8, 90); d.put(D); s.put(S); now.put(Math.round(p), Math.round(q));
+    svg.innerHTML = `<clipPath id="plot"><path d="M60 14H600V280H60z"/></clipPath><path class="axis" d="M60 14V280H612"/><text x="70" y="26">السعر</text><text x="612" y="304" text-anchor="end">الكمية</text>
+<g clip-path="url(#plot)"><path class="ghost" d="M${X(0)} ${Y(90)}L${X(112)} ${Y(.4)}M${X(0)} ${Y(10)}L${X(112)} ${Y(99.6)}"/><path class="a" d="M${X(D - 40)} ${Y(122)}L${X(D + 112)} ${Y(.4)}"/><path class="b" d="M${X(S - 12)} ${Y(.4)}L${X(S + 130)} ${Y(114)}"/></g>
+<path class="guide" d="M60 ${Y(p)}H${X(q)}V280"/><text class="ta" x="${X(qd) + 8}" y="${Y(90 - .8 * (qd - D)) - 10}">الطلب</text><text class="tb" x="${X(qs) - 8}" y="${Y(10 + .8 * (qs - S)) - 12}" text-anchor="end">العرض</text>
+<circle class="meet" cx="${X(q)}" cy="${Y(p)}" r="11"/><text class="up" x="52" y="${Y(p) + 5}" text-anchor="end">${Math.round(p)}</text><text class="up" x="${X(q)}" y="302" text-anchor="middle">${Math.round(q)}</text>`;
+  };
+  const back = (x, y) => [(x - 60) / 5.4, (280 - y) / 2.6];
+  drag(svg, (x, y) => { const [q, p] = back(x, y); return Math.abs(q - D - (90 - p) / .8) < Math.abs(q - S - (p - 10) / .8) ? 'd' : 's'; }, (who, x, y) => { const [q, p] = back(x, y); if (who === 'd') D = Math.round(keepIn(q - (90 - p) / .8, -40, 40)); else S = Math.round(keepIn(q - (p - 10) / .8, -40, 40)); draw(); }, aim.check);
+  draw(); bench(box, svg, aim, d, s, now);
+}
+
+// Three reviews in the first month, and what is left of the lecture after two. A simple model: a review lifts the
+// memory back up, and slows the next fall the most when about half was already gone.
+function memory(box) {
+  let at = [1, 2, 3], grab = 0; const X = d => 60 + 9 * d, Y = r => 280 - 2.45 * r;
+  const fall = days => { let k = .16, from = 0; const parts = []; for (const d of [...days].sort((a, b) => a - b)) { const r = Math.exp(-k * (d - from)); parts.push([from, d, k]); k *= 1 - 2.6 * r * (1 - r); from = d; } parts.push([from, 60, k]); return [parts, Math.exp(-k * (60 - from)) * 100]; };
+  const svg = board('منحنى الذاكرة في ستين يومًا، وعليه ثلاث مراجعات تُسحب'), now = reading('يبقى بعد شهرين'), left = () => fall(at)[1];
+  const aim = aims([
+    ['المراجعات الثلاث في أول ثلاثة أيام. باعد بينها حتى يبقى 30% بعد شهرين.', () => left() >= 30, 'العدد نفسه، والوقت نفسه. الذي تغيّر هو المسافة بينها.'],
+    ['أوصلها إلى 60%.', () => left() >= 60, 'أفضل وقت للمراجعة حين تبدأ في النسيان، لا وأنت ما زلت تتذكر كل شيء.'],
+    ['ضع الثلاث كلها في آخر ثلاثة أيام من الشهر، وانظر ماذا يبقى.', () => Math.min(...at) >= 28, 'هكذا تفعل مذاكرة ليلة الامتحان: تبدو كافية في يومها، ثم تختفي.']
+  ]);
+  const names = ['المراجعة الأولى', 'المراجعة الثانية', 'المراجعة الثالثة'], set = (i, v) => { at[i] = v; draw(); }, all = names.map((n, i) => slider(n, [1, 30], v => `اليوم ${v}`, v => set(i, v), aim.check));
+  const draw = () => {
+    const [parts, end] = fall(at); all.forEach((s, i) => s.put(at[i])); now.put(end < 1 ? 'أقل من 1%' : Math.round(end) + '%');
+    const line = parts.map(([a, b, k], i) => { let p = ''; for (let j = 0; j <= 24; j++) { const d = a + (b - a) * j / 24; p += `${i || j ? 'L' : 'M'}${X(d).toFixed(1)} ${Y(100 * Math.exp(-k * (d - a))).toFixed(1)}`; } return p; }).join('');
+    svg.innerHTML = `<path class="month" d="M60 35H330V280H60z"/><path class="axis" d="M60 14V280H612"/><text x="52" y="8">ما تتذكره</text><text x="330" y="304" text-anchor="middle">اليوم 30</text><text x="600" y="304" text-anchor="middle">60</text>
+<path class="ghost" d="M${Array.from({ length: 61 }, (_, d) => `${X(d)} ${Y(100 * Math.exp(-.16 * d)).toFixed(1)}`).join('L')}"/><path class="b" d="${line}"/>
+${at.map(d => `<path class="guide" d="M${X(d)} 46V280"/><circle class="meet" cx="${X(d)}" cy="35" r="12"/>`).join('')}<circle class="end" cx="600" cy="${Y(end)}" r="8"/>`;
+  };
+  drag(svg, x => { grab = at.reduce((b, d, i) => Math.abs(X(d) - x) < Math.abs(X(at[b]) - x) ? i : b, 0); return Math.abs(X(at[grab]) - x) < 45 ? grab : null; }, (i, x) => set(i, Math.round(keepIn((x - 60) / 9, 1, 30))), aim.check);
+  draw(); bench(box, svg, aim, ...all, now, make('p', 'small', 'نموذج مبسّط للشرح، وليس قياسًا لذاكرتك.'));
+}
+
+// A line through points: by hand first, then the model does it alone
+function model(box) {
+  let m = 50, s = -30, raf = 0, hand = null; const X = x => 60 + 5.4 * x, Y = y => 280 - 2.6 * y, u = x => (x - 50) / 50, miss = () => GRADES.reduce((a, [x, y]) => a + Math.abs(m + s * u(x) - y), 0) / GRADES.length;
+  const svg = board('نقاط لساعات المذاكرة والدرجات، وخط يُسحب من طرفيه'), now = reading('متوسط الخطأ'), part = (tag, cls) => { const e = document.createElementNS(svg.namespaceURI, tag); e.setAttribute('class', cls); svg.append(e); return e; }, ink = part('g', ''), grips = [60, 600].map(x => { const e = part('circle', 'grip'); e.setAttribute('cx', x); e.setAttribute('r', 46); return e; }), note = make('p', 'note'); note.setAttribute('role', 'status');
+  const aim = aims([['اسحب طرفي الخط حتى يقلّ الخطأ عن 8 درجات.', () => miss() < 8, 'هذا ما يفعله النموذج، لكنه لا يرى الرسم. يعرف الخطأ فقط.']]);
+  const rest = () => { hand = miss(); aim.check(); }, a = slider('الميل', [-60, 60], String, v => { halt(); s = v; draw(); }, rest), b = slider('الارتفاع', [0, 100], String, v => { halt(); m = v; draw(); }, rest);
+  const draw = () => {
+    a.put(s); b.put(m); now.put(miss().toFixed(1));
+    grips.forEach((e, i) => e.setAttribute('cy', keepIn(Y(i ? m + s : m - s), 14, 280)));   // They stay in place while a finger holds them
+    ink.innerHTML = `<clipPath id="plot"><path d="M60 14H612V280H60z"/></clipPath><path class="axis" d="M60 14V280H612"/><text x="70" y="26">الدرجة</text><text x="612" y="304" text-anchor="end">ساعات المذاكرة</text><g clip-path="url(#plot)">${GRADES.map(([x, y]) => `<path class="gap" d="M${X(x)} ${Y(y)}V${Y(m + s * u(x))}"/>`).join('')}<path class="a" d="M60 ${Y(m - s)}L600 ${Y(m + s)}"/></g>
+${GRADES.map(([x, y]) => `<circle class="spot" cx="${X(x)}" cy="${Y(y)}" r="7"/>`).join('')}<circle class="meet" cx="60" cy="${keepIn(Y(m - s), 14, 280)}" r="11"/><circle class="meet" cx="600" cy="${keepIn(Y(m + s), 14, 280)}" r="11"/>`;
+  };
+  const halt = () => { cancelAnimationFrame(raf); raf = 0; learn.textContent = 'دعه يتعلم وحده'; };
+  const learn = push('دعه يتعلم وحده', 'go', () => {
+    if (raf) return halt(); const mine = hand; m = 50; s = -30; let n = 0; learn.textContent = 'أوقفه'; note.textContent = '';
+    const step = () => { let gm = 0, gs = 0; for (const [x, y] of GRADES) { const e = m + s * u(x) - y; gm += e / GRADES.length; gs += e * u(x) / GRADES.length; } m -= gm * .14; s -= gs * .14; n++; };
+    const end = () => { halt(); draw(); note.textContent = `وصل إلى ${miss().toFixed(1)} بعد ${n} خطوة صغيرة.` + (mine === null ? '' : mine <= miss() + .05 ? ` وأنت وصلت إلى ${mine.toFixed(1)}. غلبته.` : ` وأنت وصلت إلى ${mine.toFixed(1)}.`); };
+    if (calm) { while (n < 90) step(); return end(); } const run = () => { step(); draw(); if (n < 90) raf = requestAnimationFrame(run); else end(); }; raf = requestAnimationFrame(run);
+  });
+  const level = y => (280 - keepIn(y, 20, 280)) / 2.6;
+  drag(svg, (x, y, off) => { if (off) return null; halt(); return x < 330 ? 'l' : 'r'; }, (e, x, y) => { let l = m - s, r = m + s; if (e === 'l') l = level(y); else r = level(y); m = Math.round(keepIn((l + r) / 2, 0, 100)); s = Math.round(keepIn((r - l) / 2, -60, 60)); draw(); }, rest);
+  draw(); bench(box, svg, aim, a, b, now, learn, note); return halt;
+}
+
+// A program of a few lines. First a guess at what it prints, then it runs.
+function program(box) {
+  let lines = [{ wait: null }, { wait: 0 }, { wait: null }], guess = [], run = 0; const name = i => 'ABCDEF'[i], out = make('div', 'paper'), code = make('ol', 'code'), note = make('p', 'goal'); note.setAttribute('role', 'status'); code.dir = 'ltr';
+  const lane = head => { const d = make('div', 'lane'), u = make('ul'); u.dir = 'ltr'; d.append(make('h3', '', head), u); return [d, u]; }, [l1, mine] = lane('توقّعك'), [l2, queue] = lane('ينتظر في الطابور'), [l3, paper] = lane('طُبع');
+  const order = () => [...lines.keys()].sort((a, b) => (lines[a].wait ?? -1) - (lines[b].wait ?? -1) || a - b);
+  const clear = () => { run++; queue.replaceChildren(); paper.replaceChildren(); code.querySelectorAll('.on').forEach(x => x.classList.remove('on')); go.disabled = false; };
+  const fresh = () => { clear(); guess = []; draw(); };
+  const draw = () => {
+    code.replaceChildren(...lines.map((l, i) => {
+      const li = make('li'), c = make('code'); if (l.wait === null) c.innerHTML = `console.<b>log</b>(<i>'${name(i)}'</i>);`;
+      else { c.innerHTML = `<b>setTimeout</b>(() =&gt; <b>log</b>(<i>'${name(i)}'</i>), `; const d = push(String(l.wait), '', () => { l.wait = { 0: 1000, 1000: 2000, 2000: 0 }[l.wait]; fresh(); code.children[i].querySelector('code button').focus(); }); d.setAttribute('aria-label', `المدة ${l.wait} من ألف من الثانية. اضغط لتغييرها`); c.append(d, ');'); }
+      const x = push('×', 'cut', () => { lines.splice(i, 1); fresh(); }); x.setAttribute('aria-label', `احذف السطر ${i + 1}`); x.hidden = lines.length < 2; li.append(c, x); return li;
+    }));
+    addLog.disabled = addWait.disabled = lines.length > 5;
+    mine.replaceChildren(...lines.map((_, i) => { const li = make('li'), at = guess.indexOf(i), b = push(name(i), '', () => { clear(); at < 0 ? guess.push(i) : guess.splice(at, 1); draw(); mine.children[i].firstChild.focus(); }); b.setAttribute('aria-pressed', String(at >= 0)); b.setAttribute('aria-label', at < 0 ? `${name(i)}، لم تُرتَّب` : `${name(i)}، رقم ${at + 1}`); if (at >= 0) b.append(make('small', '', at + 1)); li.append(b); return li; }));
+    note.textContent = guess.length < lines.length ? 'بأي ترتيب ستُطبع الحروف؟ اضغطها بالترتيب، ثم شغّل البرنامج.' : 'توقّعك جاهز. شغّل البرنامج.';
+  };
+  const go = push('شغّل البرنامج', 'go', async () => {
+    clear(); const me = run, hold = ms => new Promise(r => setTimeout(r, ms)), chip = (to, i, cls) => { const li = make('li', cls, name(i)); to.append(li); return li; }; go.disabled = true; note.textContent = 'يقرأ السطور من فوق إلى تحت.'; const waits = new Map();
+    for (const [i, l] of lines.entries()) { code.children[i].classList.add('on'); await hold(330); if (me !== run) return; if (l.wait === null) chip(paper, i); else waits.set(i, chip(queue, i, 'late')); await hold(430); if (me !== run) return; code.children[i].classList.remove('on'); }
+    if (waits.size) { note.textContent = 'انتهت السطور. الآن يخرج من ينتظر في الطابور.'; await hold(600); } for (const i of order()) if (waits.has(i)) { if (me !== run) return; waits.get(i).remove(); chip(paper, i, 'late'); await hold(560); }
+    if (me !== run) return; go.disabled = false; const right = order(), jumped = right.some((v, k) => v !== k);
+    note.textContent = guess.length < lines.length ? (jumped ? 'ما في الطابور خرج بعد كل السطور العادية.' : 'خرجت كما كُتبت. أضف setTimeout في الأول وجرّب.') : guess.every((v, k) => v === right[k]) ? 'توقّعك صحيح. غيّر السطور وجرّب ترتيبًا أصعب.' : `خرجت ${right.map(name).join(' ثم ')}. السطور العادية أولًا، ثم الأقصر انتظارًا.`;
+  });
+  const add = wait => () => { lines.push({ wait }); fresh(); }, addLog = push('أضف سطرًا عاديًا', 'link', add(null)), addWait = push('أضف setTimeout', 'link', add(0)), row = make('div', 'row'); row.append(addLog, addWait);
+  const left = make('div', 'desk'); left.append(code, row); out.append(l1, go, l2, l3); draw(); const side = make('div', 'side-by'); side.append(note, out); box.append(side, left); return () => run++;
+}
+function lab() {
+  const box = $('bench'); let off;
+  const show = () => { off?.(); const [head, text, build] = lecture.now.lab; $('lab-head').textContent = head; $('lab-text').textContent = text; box.replaceChildren(); off = build(box); };
+  addEventListener('bayan-lecture', show); show();
+}
+
 // ==================== The assistant: it asks, or is asked ====================
 function helper() {
   const box = $('quiz'); let mode = 'quiz', run = 0;
@@ -428,11 +599,17 @@ async function article() {
   fill(() => { const r = text.getBoundingClientRect(); return Math.max(0, (innerHeight * .6 - r.top) / r.height); });
 }
 
+// A browser keeps these files for a week. Each visit asks whether they changed, so the next one has the new release.
+function fresh() {
+  const go = () => document.querySelectorAll('script[src*="/Bayan@"],link[href*="/Bayan@"]').forEach(e => fetch(e.src || e.href, { cache: 'no-cache' }).catch(() => {}));
+  document.readyState === 'complete' ? setTimeout(go, 1500) : addEventListener('load', () => setTimeout(go, 1500));
+}
+
 // ==================== Night and day ====================
 function night() {
   const nav = document.querySelector('.top nav'), root = document.documentElement; if (!nav) return; let kept = null; try { kept = localStorage.getItem('bayan-theme'); } catch { /* Not remembered */ } if (kept) root.dataset.theme = kept;
   const b = make('button', 'night'); b.type = 'button'; const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : !matchMedia('(prefers-color-scheme: light)').matches;
-  const draw = () => { const d = isDark(); b.setAttribute('aria-label', d ? 'ألوان النهار' : 'ألوان الليل'); b.title = b.getAttribute('aria-label'); b.innerHTML = d ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/></svg>'; };
+  const draw = () => { const d = isDark(), tint = document.querySelector('meta[name=theme-color]'); if (tint) tint.content = getComputedStyle(root).getPropertyValue('--ground').trim(); b.setAttribute('aria-label', d ? 'ألوان النهار' : 'ألوان الليل'); b.title = b.getAttribute('aria-label'); b.innerHTML = d ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/></svg>'; };
   const turn = () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('bayan-theme', root.dataset.theme); } catch { /* Not remembered */ } draw(); dispatchEvent(new Event('bayan-theme')); };
   // The new colours open out from the button
   b.addEventListener('click', () => { if (calm || !document.startViewTransition) return turn(); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)); document.startViewTransition(turn).ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {}); });
@@ -443,9 +620,9 @@ const HOME = `<section class="hall" id="hall"><canvas id="pool" role="img" aria-
 <div class="hall-text"><h1>اسمع المحاضرة بالعربية</h1><p>بيان إضافة للمتصفح تدبلج المحاضرات الإنجليزية وتترجمها فوق الفيديو نفسه.</p><div class="doors"><a class="go" data-store="" href="#try">ركّب بيان</a><a class="go is-calm" href="#try">جرّبه هنا</a></div></div>
 <div class="pour"><p id="pair" role="status">امسك كلمة وارمها، أو اضغطها لترى أصلها</p><div class="play"><button type="button" class="hunt" id="hunt">اصطد الكلمة</button><button type="button" class="dot" id="pour" aria-label="صبّ كلمات جديدة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg></button><span id="count" aria-hidden="true"></span></div></div></section>
 <section class="hero wrap" id="try">
-<h2>ثلاث محاضرات صغيرة، شغّل واحدة</h2>
+<h2>أربع محاضرات صغيرة، شغّل واحدة</h2>
 <p>غيّر اللهجة والشكل، واضغط أي كلمة تحتها خط، واطلب شرح الجملة. هكذا يعمل بيان فوق الفيديو.</p>
-<div class="bar"><div class="pick" id="lectures" role="group" aria-label="المحاضرات"></div><button type="button" class="talk" id="talk" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/></svg><span>اسمعها بالعربية</span></button></div>
+<div class="bar"><div class="pick" id="lectures" role="group" aria-label="المحاضرات"></div><div class="sound"><button type="button" class="rate" id="rate">السرعة <bdi dir="ltr">1×</bdi></button><button type="button" class="talk" id="talk" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/></svg><span>اسمعها بالعربية</span></button></div></div>
 <div class="stage" id="player" tabindex="0" role="group" aria-label="مشغّل تجريبي. المسافة للتشغيل، والأسهم للتنقل بين الجمل">
 <div class="slide" dir="ltr" lang="en"><h2 id="title"></h2><div id="slide"></div></div>
 <div class="cap" id="cap" data-look="calm" data-show="both">
@@ -459,10 +636,12 @@ const HOME = `<section class="hall" id="hall"><canvas id="pool" role="img" aria-
 <fieldset><legend>الشكل</legend><div class="pick" data-set="look"><button type="button" value="calm" aria-pressed="true">هادئ</button><button type="button" value="small" aria-pressed="false">مدمج</button><button type="button" value="cinema" aria-pressed="false">سينمائي</button><button type="button" value="contrast" aria-pressed="false">تباين</button><button type="button" value="poster" aria-pressed="false">أفيش</button></div></fieldset>
 <div><label class="name" for="size">الحجم</label><input type="range" id="size" min="80" max="130" step="5" value="100"/></div></div>
 <p class="tip" id="tip"></p>
+<details class="script"><summary>نص المحاضرة كاملًا</summary><ol id="script"></ol></details>
 </section>
+<section class="part wrap" id="lab"><h2 id="lab-head"></h2><p id="lab-text"></p><div class="bench" id="bench"></div></section>
 <section class="part wrap two" id="test"><div><h2>ماذا بقي في رأسك؟</h2><p>في بيان مساعد قرأ المحاضرة معك. يسألك، أو تسأله. <span id="about"></span></p><div class="pick" id="mode"><button type="button" value="quiz" aria-pressed="true">يسألني</button><button type="button" value="chat" aria-pressed="false">أسأله</button></div></div><div class="quiz" id="quiz"></div></section>
-<section class="part wrap two" id="words"><div><h2>كل كلمة تسأل عنها تبقى معك</h2><p>هذه كلمات من المحاضرة التي فوق، وأي كلمة تضغطها هناك تصعد إلى أول القائمة. خمّن المعنى، ثم اضغط لتراه.</p><div class="known" id="known"></div></div>
-<ul class="kept" id="kept"><li><button type="button"><bdi dir="ltr">setTimeout</bdi><span>دالة تطلب تشغيل كود بعد مدة تحددها.</span></button></li></ul></section>
+<section class="part wrap two" id="words"><div><h2>كل كلمة تسأل عنها تبقى معك</h2><p>هذه كلمات من المحاضرة التي فوق، وأي كلمة تضغطها هناك تصعد إلى أول القائمة. خمّن المعنى، ثم اضغط لتراه.</p><div class="known" id="known"></div><button type="button" class="go is-calm" id="drill">راجعها الآن</button></div>
+<div><ul class="kept" id="kept"></ul><div class="quiz" id="round" hidden></div></div></section>
 <section class="part wrap" id="sent"><h2>ماذا يخرج من متصفحك؟</h2><p>لا خادم لبيان. ما يُرسل يذهب مباشرة إلى الخدمة التي ربطتها أنت. اختر ما تفعله لترى ما يُرسل.</p>
 <div class="send"><div class="pick" id="acts"></div>
 <div class="goes" id="goes" aria-live="polite"><div><h3>يُرسل</h3><ul><li>نص الكلام في المحاضرة وعنوانها</li><li>السطور القريبة منه، ومصطلحات قاموسك</li></ul></div><div class="way" aria-hidden="true"></div><div><h3>إلى</h3><strong>الخدمة التي ربطتها</strong><p>Google Gemini، أو خدمة أخرى تختارها.</p></div></div>
@@ -478,8 +657,8 @@ const HOME = `<section class="hall" id="hall"><canvas id="pool" role="img" aria-
 <p lang="en" dir="ltr">Bayan Next is a browser extension that dubs and subtitles English lectures in Arabic, using the viewer's own AI account.</p>
 <a class="go" href="#try">جرّب المحاضرة مرة أخرى</a></div></div>`;
 
-frame(); night();
+frame(); night(); fresh();
 const app = $('app');
-if (app) { app.innerHTML = HOME; hall(); lecture(); helper(); place(); bar(); if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView(); if ($('posts')) posts($('posts'), 6).catch(() => {}); } else article();
+if (app) { app.innerHTML = HOME; hall(); lecture(); lab(); helper(); place(); bar(); if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView(); if ($('posts')) posts($('posts'), 6).catch(() => {}); } else article();
 if (SETTINGS.email) { const a = make('a', '', SETTINGS.email); a.href = 'mailto:' + SETTINGS.email; a.dir = 'ltr'; document.querySelector('.foot')?.append(a); }
 })();
