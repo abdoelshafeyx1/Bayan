@@ -1,4 +1,4 @@
-/* Bayan's blog: everything that moves. Blogger holds a small theme that reads this file and bayan.css. */
+/* Bayan's blog: the whole site. Blogger holds only blogger-shell.xml, which reads this file and bayan.css. Posts and pages are written in Blogger and read here from its feed. */
 (() => {
 // ---------- What you may want to change ----------
 const SETTINGS = {
@@ -393,15 +393,35 @@ function fill(share) {
   const go = () => lit.setAttribute('stroke-dasharray', `${Math.max(1, Math.min(1, share()) * 100)} 200`); addEventListener('scroll', go, { passive: true }); go();
 }
 
+// ==================== The frame: head, body and foot of every page ====================
+const LOGO = '<svg aria-hidden="true" height="44" viewBox="0 0 64 64" width="44"><path d="M55 17V25Q55 39 41 39H23Q9 39 9 25V17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="7"/><circle cx="32" cy="53" fill="#FF6B2C" r="6"/></svg>';
+function frame() {
+  if (document.querySelector('.top')) return;   // An older theme, which draws them itself
+  const home = location.pathname === '/'; $('main')?.remove(); document.body.classList.toggle('home', home);
+  document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">إلى المحتوى</a>
+<header class="top wrap"><a class="brand" href="/">${LOGO}بيان</a><nav aria-label="الصفحات"><a href="/#try">جرّبه</a><a href="/#sent">ماذا يُرسل</a><a href="/#start">كيف تبدأ</a><a href="/p/privacy-policy.html">الخصوصية</a></nav></header>
+<main id="main"><div ${home ? 'id="app"' : 'class="main" data-feed=""'}></div>${home ? '<div id="posts"></div>' : ''}</main>
+<footer class="foot wrap"><p>بيان مستقل، ولا يتبع أي موقع أو شركة مذكورة هنا.</p><a href="/p/privacy-policy.html">سياسة الخصوصية</a></footer>`);
+}
+
 // ==================== Posts and pages ====================
+const feed = async (kind, most = 150) => { const r = await fetch(`/feeds/${kind}/default?alt=json&max-results=${most}`); if (!r.ok) throw new Error(r.status); return (await r.json()).feed.entry || []; };
+const address = e => e.link.find(l => l.rel === 'alternate')?.href || '/', inside = e => new DOMParser().parseFromString((e.content || e.summary)?.$t || '', 'text/html').body;
+// The list of posts. With none there is no heading either.
+async function posts(box, most) {
+  const all = await feed('posts', most); if (!all.length) return false; const part = make('section', 'part read wrap list'), ul = make('ul', 'posts');
+  for (const e of all) { const li = make('li'), h = make('h3'), a = make('a', '', e.title.$t), t = inside(e).textContent.replace(/\s+/g, ' ').trim(), p = make('p', '', t.length > 150 ? t.slice(0, 150) + '…' : t); a.href = new URL(address(e)).pathname; h.dir = p.dir = 'auto'; h.append(a); li.append(h); if (e.media$thumbnail) { const i = make('img'); i.alt = ''; i.loading = 'lazy'; i.src = e.media$thumbnail.url.replace(/\/s72[^/]*\//, '/w400/'); li.append(i); } li.append(p); ul.append(li); }
+  part.append(make('h2', '', 'من المدونة'), ul); box.append(part); return true;
+}
+function notice(box, head, text, name, act) { const d = make('div', 'read wrap'), b = make(typeof act === 'string' ? 'a' : 'button', 'go is-calm', name); if (typeof act === 'string') b.href = act; else { b.type = 'button'; b.addEventListener('click', act); } d.append(make('h1', '', head), make('p', '', text), b); box.append(d); }
 async function article() {
   const place = document.querySelector('.main'); if (!place) return;
-  // If Blogger draws nothing here, the text is read from the blog's own feed
-  if (!place.textContent.trim() && !document.body.classList.contains('error')) for (const kind of ['pages', 'posts']) try {
-    const { feed } = await (await fetch(`/feeds/${kind}/default?alt=json&max-results=150`)).json();
-    const e = (feed.entry || []).find(x => x.link.some(l => l.rel === 'alternate' && new URL(l.href).pathname === location.pathname)); if (!e) continue;
-    const a = make('article', 'read wrap'), h = make('h1', '', e.title.$t), t = make('div', 'text'); h.dir = t.dir = 'auto'; t.append(...new DOMParser().parseFromString(e.content.$t, 'text/html').body.childNodes); a.append(h, t); place.append(a); break;
-  } catch { /* The page stays as Blogger drew it */ }
+  // The text is read from the blog's own feed, unless Blogger already drew it
+  if (!place.textContent.trim() && !document.body.classList.contains('error')) try {
+    const path = location.pathname, e = (await feed(path.startsWith('/p/') ? 'pages' : 'posts')).find(x => new URL(address(x)).pathname === path);
+    if (e) { const a = make('article', 'read wrap'), h = make('h1', '', e.title.$t), t = make('div', 'text'); h.dir = t.dir = 'auto'; t.append(...inside(e).childNodes); a.append(h, t); place.append(a); if (location.hash.length > 1) setTimeout(() => $(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()); }
+    else if (!/^\/(search|\d{4}\/(\d\d\/)?$)/.test(path) || !await posts(place, 50)) notice(place, 'هذه الصفحة غير موجودة', 'ربما تغيّر رابطها أو حُذفت.', 'ارجع إلى صفحة بيان', '/');
+  } catch { notice(place, 'لم تُفتح الصفحة', 'تأكد من اتصالك بالإنترنت، ثم أعد المحاولة.', 'أعد المحاولة', () => location.reload()); }
   const read = document.querySelector('article.read'); if (!read) return; const text = read.querySelector('.text'), heads = [...text.querySelectorAll('h2')];
   if (heads.length > 2) { const d = make('details', 'toc'); d.append(make('summary', '', /[\u0621-\u064A]/.test(heads[0].textContent) ? 'في هذه الصفحة' : 'On this page')); heads.forEach((h, i) => { h.id ||= 'part-' + (i + 1); const a = make('a', '', h.textContent); a.href = '#' + h.id; d.append(a); }); d.dir = 'auto'; text.before(d); }
   const share = make('button', 'share', 'انسخ رابط الصفحة'); share.type = 'button'; share.addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); share.textContent = 'اتنسخ'; } catch { share.textContent = location.href; } setTimeout(() => (share.textContent = 'انسخ رابط الصفحة'), 2000); }); read.append(share);
@@ -458,8 +478,8 @@ const HOME = `<section class="hall" id="hall"><canvas id="pool" role="img" aria-
 <p lang="en" dir="ltr">Bayan Next is a browser extension that dubs and subtitles English lectures in Arabic, using the viewer's own AI account.</p>
 <a class="go" href="#try">جرّب المحاضرة مرة أخرى</a></div></div>`;
 
-night();
+frame(); night();
 const app = $('app');
-if (app) { app.innerHTML = HOME; hall(); lecture(); helper(); place(); bar(); if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView(); } else article();
+if (app) { app.innerHTML = HOME; hall(); lecture(); helper(); place(); bar(); if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView(); if ($('posts')) posts($('posts'), 6).catch(() => {}); } else article();
 if (SETTINGS.email) { const a = make('a', '', SETTINGS.email); a.href = 'mailto:' + SETTINGS.email; a.dir = 'ltr'; document.querySelector('.foot')?.append(a); }
 })();

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' dir='rtl' lang='ar' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+<meta content='width=device-width, initial-scale=1' name='viewport'/>
+<title><data:view.title.escaped/></title>
+<b:include data='blog' name='all-head-content'/>
+<b:if cond='data:view.isHomepage'><meta content='بيان إضافة للمتصفح تدبلج المحاضرات الإنجليزية وتترجمها بالعربية فوق الفيديو نفسه.' name='description'/></b:if>
+<b:skin><![CDATA[]]></b:skin>
+<!-- الموقع كله على GitHub: abdoelshafeyx1/Bayan. الرقم 2 معناه آخر إصدار يبدأ بـ 2 -->
+<link href='https://cdn.jsdelivr.net/gh/abdoelshafeyx1/Bayan@2/bayan.css' rel='stylesheet'/>
+<script defer='defer' src='https://cdn.jsdelivr.net/gh/abdoelshafeyx1/Bayan@2/bayan.js'/>
+</head>
+<body>
+<b:if cond='data:view.isHomepage'><main id='main'><h1>اسمع المحاضرة بالعربية</h1><p>بيان إضافة للمتصفح تدبلج المحاضرات الإنجليزية وتترجمها فوق الفيديو نفسه.</p></main></b:if>
+<b:section id='empty' showaddelement='no'/>
+</body>
+</html>

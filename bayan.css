@@ -1,4 +1,5 @@
 /* Bayan's blog. Night is petrol, day is white, and the orange dot is always the next thing to press. */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@500;600&family=Rakkas&display=swap");
 :root{color-scheme:dark;--ground:#003640;--deep:#002A32;--lift:#00434E;--lit:#F3FFFD;--soft:#A8D2D5;--unlit:#64A7AF;--term:#9DEBE6;--rest:#1A6D7A;--edge:#FFC9AB;--dot:#FF6B2C;--ui:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;--code:"JetBrains Mono",Consolas,monospace}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--ground:#FFFFFF;--deep:#EDF6F6;--lift:#E0EEEF;--lit:#00323B;--soft:#3B6770;--unlit:#4F7A82;--term:#006E7C;--rest:#B7D2D6;--edge:#A6330F;--dot:#FF5E1A}}
 :root[data-theme=light]{color-scheme:light;--ground:#FFFFFF;--deep:#EDF6F6;--lift:#E0EEEF;--lit:#00323B;--soft:#3B6770;--unlit:#4F7A82;--term:#006E7C;--rest:#B7D2D6;--edge:#A6330F;--dot:#FF5E1A}
