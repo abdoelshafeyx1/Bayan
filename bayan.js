@@ -2,7 +2,8 @@
 (() => {
 // ---------- What you may want to change ----------
 const SETTINGS = {
-  store: 'https://microsoftedge.microsoft.com/addons/detail/amempniingbfkjgaimhpcnpecjmjddia',    // Bayan in the store. Every «ركّب بيان» leads there.
+  chrome: 'https://chromewebstore.google.com/detail/kdcbbkkgcdpfagnnlhddiiggihcknfah',    // Bayan in Chrome Web Store.
+  edge: 'https://microsoftedge.microsoft.com/addons/detail/amempniingbfkjgaimhpcnpecjmjddia',    // Bayan in Microsoft Edge Add-ons.
   email: ''     // A support address, shown at the foot of every page.
 };
 // -------------------------------------------------
@@ -534,25 +535,41 @@ function helper() {
 
 // ==================== Is this the right place to install it? ====================
 function place() {
-  const ua = navigator.userAgent, phone = /Android|iPhone|iPad|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), edge = /Edg\//.test(ua), url = location.origin + '/', box = $('fit');
+  const ua = navigator.userAgent, phone = /Android|iPhone|iPad|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const edge = !phone && /Edg\//.test(ua), chromium = !phone && !edge && /Chrome\/|Chromium\//.test(ua);
+  const primary = edge ? SETTINGS.edge : chromium ? SETTINGS.chrome : '', url = location.origin + '/', box = $('fit');
   const send = b => async () => { const was = b.textContent; if (phone && navigator.share) { try { await navigator.share({ title: 'بيان', url }); } catch { /* Changed their mind */ } return; } try { await navigator.clipboard.writeText(url); b.textContent = 'نُسخ الرابط'; } catch { b.textContent = url; } setTimeout(() => (b.textContent = was), 2400); };
-  const act = name => { const b = make('button', 'go', name); b.type = 'button'; b.addEventListener('click', send(b)); return b; }, link = (name, href) => { const a = make('a', 'go', name); a.href = href; return a; };
-  const stores = document.querySelectorAll('[data-store]');
-  if (!SETTINGS.store) { document.querySelector('.doors [data-store]').remove(); box.remove(); return; }
-  $('soon').textContent = phone ? 'بيان يعمل على الكمبيوتر. أرسل رابط الصفحة إلى نفسك، وافتحه هناك في Microsoft Edge.' : edge ? 'بيان على متجر Microsoft Edge، والتركيب مجاني.' : 'بيان على متجر Microsoft Edge. افتح هذه الصفحة في Edge، واضغط الزر.';
-  const a = document.querySelector('.last .go'); a.dataset.store = ''; a.textContent = 'ركّب بيان';
-  [...stores, a].forEach(x => { if (phone && x.classList.contains('go')) { const b = act('أرسله إلى كمبيوترك'); x.replaceWith(b); } else { x.href = SETTINGS.store; x.target = '_blank'; x.rel = 'noopener'; } });
+  const act = name => { const b = make('button', 'go', name); b.type = 'button'; b.addEventListener('click', send(b)); return b; };
+  const link = (name, href, cls = 'go') => { const a = make('a', cls, name); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+  const both = () => { const d = make('div', 'doors'); d.append(link('متجر Chrome', SETTINGS.chrome), link('متجر Edge', SETTINGS.edge, 'go is-calm')); return d; };
+  if (!SETTINGS.chrome && !SETTINGS.edge) { document.querySelector('.doors [data-store]')?.remove(); box.remove(); return { phone, primary: '' }; }
+  $('soon').textContent = phone
+    ? 'بيان يعمل على الكمبيوتر. أرسل رابط الصفحة إلى نفسك، وافتحه هناك في Chrome أو Edge.'
+    : primary
+      ? 'بيان على متجر Chrome ومتجر Edge، والتركيب مجاني.'
+      : 'بيان يحتاج Chrome أو Edge على الكمبيوتر، وهو متاح على متجر Chrome ومتجر Edge مجانًا.';
+  const last = document.querySelector('.last .go');
+  if (last) { last.dataset.store = ''; last.textContent = 'ركّب بيان'; }
+  document.querySelectorAll('[data-store]').forEach(x => {
+    const fixed = x.dataset.store;
+    if (fixed && SETTINGS[fixed]) { x.href = SETTINGS[fixed]; x.target = '_blank'; x.rel = 'noopener'; return; }
+    if (phone && x.classList.contains('go')) { x.replaceWith(act('أرسله إلى كمبيوترك')); return; }
+    if (primary) { x.href = primary; x.target = '_blank'; x.rel = 'noopener'; return; }
+    if (x === last) { x.replaceWith(both()); return; }
+    x.href = '#start';
+  });
   const put = (head, text, door) => box.replaceChildren((() => { const d = make('div'); d.append(make('h3', '', head), make('p', '', text)); return d; })(), door);
   if (phone) put('أنت على الهاتف', 'بيان إضافة للكمبيوتر. أرسل الرابط إلى نفسك وافتحه هناك.', act('أرسل الرابط'));
-  else if (edge) { const go = link('ركّب بيان', SETTINGS.store); go.target = '_blank'; go.rel = 'noopener'; put('متصفحك مناسب', 'أنت على Microsoft Edge في الكمبيوتر، فابدأ من هنا.', go); }
-  else if (/Windows/.test(ua)) put('بقيت خطوة واحدة', 'بيان في متجر Edge، وأنت على متصفح آخر. افتح الصفحة في Edge وأكمل منها.', link('افتحها في Edge', 'microsoft-edge:' + url));
-  else put('بقيت خطوة واحدة', 'بيان في متجر Edge، وأنت على متصفح آخر. انسخ الرابط وافتحه في Edge.', act('انسخ الرابط'));
+  else if (edge) put('متصفحك مناسب', 'أنت على Microsoft Edge في الكمبيوتر، فابدأ من هنا.', link('ركّب بيان', SETTINGS.edge));
+  else if (chromium) put('متصفحك مناسب', 'متصفحك يدعم إضافات متجر Chrome على الكمبيوتر، فابدأ من هنا.', link('ركّب بيان', SETTINGS.chrome));
+  else put('بيان يحتاج Chrome أو Edge', 'افتح أحد المتجرين في Chrome أو Microsoft Edge على الكمبيوتر.', both());
+  return { phone, primary };
 }
 
 // ==================== The bar on top ====================
-function bar() {
+function bar(info = {}) {
   const top = document.querySelector('.top'), nav = top?.querySelector('nav'); if (!nav) return;
-  if (SETTINGS.store && !document.querySelector('#fit button')) { const a = make('a', 'go small', 'ركّب بيان'); a.href = SETTINGS.store; a.target = '_blank'; a.rel = 'noopener'; a.inert = true; top.append(a); new IntersectionObserver(([x]) => { a.inert = x.isIntersecting; top.toggleAttribute('data-past', !x.isIntersecting); }).observe(document.querySelector('.doors')); }
+  if ((SETTINGS.chrome || SETTINGS.edge) && !info.phone) { const a = make('a', 'go small', 'ركّب بيان'); if (info.primary) { a.href = info.primary; a.target = '_blank'; a.rel = 'noopener'; } else a.href = '#start'; a.inert = true; top.append(a); new IntersectionObserver(([x]) => { a.inert = x.isIntersecting; top.toggleAttribute('data-past', !x.isIntersecting); }).observe(document.querySelector('.doors')); }
   const links = new Map([...nav.querySelectorAll('a[href*="#"]')].map(a => [document.getElementById(a.hash.slice(1)), a])); links.delete(null);
   const parts = [...document.querySelectorAll('.hall,section.hero,section.part,.last')];
   const go = () => { const here = parts.findLast(p => p.getBoundingClientRect().top < innerHeight * .4); for (const [p, a] of links) p === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); };
@@ -647,18 +664,18 @@ const HOME = `<section class="hall" id="hall"><canvas id="pool" role="img" aria-
 <div class="goes" id="goes" aria-live="polite"><div><h3>يُرسل</h3><ul><li>نص الكلام في المحاضرة وعنوانها</li><li>السطور القريبة منه، ومصطلحات قاموسك</li></ul></div><div class="way" aria-hidden="true"></div><div><h3>إلى</h3><strong>الخدمة التي ربطتها</strong><p>Google Gemini، أو خدمة أخرى تختارها.</p></div></div>
 <p class="stay">يبقى على جهازك دائمًا: مكتبتك وكلماتك وتقدّمك. ومفتاحك لا يذهب إلا إلى صاحب الخدمة نفسها. <a href="/p/privacy-policy.html">سياسة الخصوصية كاملة</a></p></div></section>
 <section class="part wrap" id="start"><h2>ثلاث خطوات قبل أول محاضرة</h2><div class="fit" id="fit"></div>
-<ol class="steps"><li><h3>ركّب بيان</h3><p>من <a data-store="" href="#try">متجر Microsoft Edge</a>، على الكمبيوتر. التركيب مجاني.</p></li><li><h3>اربط حسابك على Google</h3><p>تنسخ مفتاحًا من صفحة Google وتلصقه في بيان، مرة واحدة. فيه قدر مجاني كل يوم.</p></li><li><h3>افتح أي محاضرة</h3><p>على YouTube أو Udemy أو Coursera أو Vimeo، أو موقع آخر تفعّله عليه.</p></li></ol></section>
+<ol class="steps"><li><h3>ركّب بيان</h3><p>بيان على <a data-store="chrome" href="#try">متجر Chrome</a> و<a data-store="edge" href="#try">متجر Edge</a>، على الكمبيوتر. التركيب مجاني.</p></li><li><h3>اربط حسابك على Google</h3><p>تنسخ مفتاحًا من صفحة Google وتلصقه في بيان، مرة واحدة. فيه قدر مجاني كل يوم.</p></li><li><h3>افتح أي محاضرة</h3><p>على YouTube أو Udemy أو Coursera أو Vimeo، أو موقع آخر تفعّله عليه.</p></li></ol></section>
 <section class="part wrap two" id="ask"><div><h2>قبل أن تسأل</h2></div><div>
 <details name="ask" open="open"><summary>هل بيان مجاني؟</summary><p>نعم. لكنه يعمل بحسابك أنت على Google، وفيه قدر مجاني يومي. إن أضفت طريقة دفع إلى حسابك هناك فقد تُحسب عليك رسوم من Google، لا من بيان.</p></details>
 <details name="ask"><summary>هل يحتاج الفيديو إلى ترجمة مكتوبة؟</summary><p>يحتاج إلى نص بلغته الأصلية، وأغلب فيديوهات YouTube لها نص تلقائي. إن لم يوجد، يمكنك أن تطلب من بيان كتابته من الصوت.</p></details>
 <details name="ask"><summary>من يرى نص محاضراتي؟</summary><p>الخدمة التي ربطتها. في الحساب المجاني قد تستعمل Google ما يُرسل لتحسين خدماتها، وقد يقرؤه مراجعون عندها. فلا تستعمله مع مادة سرية.</p></details>
 <details name="ask"><summary>هل له سن معينة؟</summary><p>تشترط Google أن يكون عمر من يستعمل خدمتها 18 سنة أو أكثر.</p></details></div></section>
-<div class="last"><div class="wrap"><h2>المحاضرة القادمة بالعربية</h2><p id="soon">بيان في طريقه إلى متجر Microsoft Edge. سيظهر الرابط هنا أول ما يُنشر.</p>
-<p lang="en" dir="ltr">Bayan Next is a browser extension that dubs and subtitles English lectures in Arabic, using the viewer's own AI account.</p>
+<div class="last"><div class="wrap"><h2>المحاضرة القادمة بالعربية</h2><p id="soon">بيان على متجر Chrome ومتجر Edge، والتركيب مجاني.</p>
+<p lang="en" dir="ltr">Bayan is a browser extension that dubs and subtitles English lectures in Arabic, using the viewer's own AI account.</p>
 <a class="go" href="#try">جرّب المحاضرة مرة أخرى</a></div></div>`;
 
 frame(); night(); fresh();
 const app = $('app');
-if (app) { app.innerHTML = HOME; hall(); lecture(); lab(); helper(); place(); bar(); if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView(); if ($('posts')) posts($('posts'), 6).catch(() => {}); } else article();
+if (app) { app.innerHTML = HOME; hall(); lecture(); lab(); helper(); bar(place()); if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView(); if ($('posts')) posts($('posts'), 6).catch(() => {}); } else article();
 if (SETTINGS.email) { const a = make('a', '', SETTINGS.email); a.href = 'mailto:' + SETTINGS.email; a.dir = 'ltr'; document.querySelector('.foot')?.append(a); }
 })();
